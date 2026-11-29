@@ -62,7 +62,7 @@ async function insertData() {
 
     let formData = {
         username: document.getElementById('username').value,
-        password: document.getElementById('password').value,
+        password: await hashSHA256(document.getElementById('password').value),
         displayname: document.getElementById('displayname').value,
         accounttype: document.getElementById('accounttype').value,
         class: document.getElementById('class') ? document.getElementById('class').value : null,

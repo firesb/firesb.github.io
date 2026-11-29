@@ -104,6 +104,24 @@
           font-size: 24px;
           margin-bottom: 16px;
         }
+        #user-progress {
+          text-align: center;
+        }
+        #pbar {
+          width: min(600px, 90%);
+          height: 24px;
+          margin: 12px auto;
+          overflow: hidden;
+          border: 2px solid #8e210c;
+          border-radius: 999px;
+          background: #fff3c4;
+        }
+        #pbar-fill {
+          width: 0;
+          height: 100%;
+          background: #e34424;
+          transition: width 0.4s ease;
+        }
     </style>
   </head>
   <body>
@@ -188,7 +206,45 @@
           </span>
           people use the Fire Spelling Bee. Join them and experience how easy it is to teach your kids in a fun way!
         </h2>
-        <p>MPO version 2026.17.62</p>
+        <hr style="background-color: black; border-width: 6px;">
+        <h2 style="text-align: center;">Let's reach <span id="user-goal-heading"></span> users!</h2>
+        <div id="user-progress">
+          <span id="num_accounts_registered_pbar">...</span>/<span id="user-goal-count"></span> users
+          (<span id="percent">...</span>%)
+          <div
+            id="pbar"
+            role="progressbar"
+            aria-label="Progress toward the user goal"
+            aria-valuemin="0"
+            aria-valuenow="0"
+          >
+            <div id="pbar-fill"></div>
+          </div>
+        </div>
+        <hr style="background-color: black; border-width: 6px;">
+
+        <h2>A Great Gift</h2>
+        <p>Buzz buzz! On exactly <time id="gift-time" datetime="2026-12-25T16:00:00-06:00">December 25 at 4:00 PM CST</time>, I will give an amazing gift of <b>1000</b> Spelling Points!</p>
+        <script>
+          const giftTime = document.getElementById("gift-time");
+          const giftTimeParts = new Intl.DateTimeFormat(undefined, {
+            month: "long",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+            timeZoneName: "short"
+          }).formatToParts(new Date(giftTime.dateTime));
+          const timeZoneName = giftTimeParts.find((part) => part.type === "timeZoneName").value;
+          const localGiftTime = giftTimeParts
+            .filter((part) => part.type !== "timeZoneName")
+            .map((part) => part.value)
+            .join("")
+            .trim();
+          giftTime.textContent = `${localGiftTime} (${timeZoneName})`;
+        </script>
+
+        <br><br><br><br><p>MPO version 2026.17.62</p>
         <script>
           document.querySelector('.beehive-grid').addEventListener('click', (event) => {
                 const targetButton = event.target.closest('.data-btn');
@@ -228,10 +284,20 @@
         var supabaseUrl = 'https://rrxxnrhjdfkkzkggyuby.supabase.co'; // e.g., 'https://xyzcompany.supabase.co'
         var supabaseKey = 'sb_publishable_8otqa5vZveDxDRaVCV1wOg_i3A5sVPI'; // e.g., 'YOUR_SUPABASE_ANON_KEY'
         var tableName   = 'firesb_accounts'; // e.g., 'users' or your custom table name
+        const user_goal = 100;
+        const numberFormatter = new Intl.NumberFormat();
+        const formattedUserGoal = numberFormatter.format(user_goal);
+        const progressBar = document.getElementById("pbar");
 
         // 2. Build the native REST endpoint URL
         // Supabase exposes all tables under the /rest/v1/ path
         var apiEndpoint = supabaseUrl + '/rest/v1/' + tableName;
+
+        document.getElementById("user-goal-heading").textContent = formattedUserGoal;
+        document.getElementById("user-goal-count").textContent = formattedUserGoal;
+        progressBar.setAttribute("aria-valuemax", user_goal);
+        progressBar.setAttribute("aria-label", "Progress toward " + formattedUserGoal + " users");
+        progressBar.setAttribute("aria-valuetext", "0 of " + formattedUserGoal + " users");
 
         function loadData() {
         // 3. Make a standard HTTP request using the native browser Fetch API
@@ -253,8 +319,20 @@
         .then(function(data) {
             // 4. Read the data array length
             var totalRows = data.length;
+            var formattedTotalRows = numberFormatter.format(totalRows);
+            var progressCount = Math.min(totalRows, user_goal);
+            var progressPercent = Math.min((totalRows / user_goal) * 100, 100);
             
-            document.getElementById("num_accounts_registered").innerHTML = totalRows
+                document.getElementById("num_accounts_registered").textContent = formattedTotalRows;
+                document.getElementById("num_accounts_registered_pbar").textContent = formattedTotalRows;
+              document.getElementById("percent").textContent =
+                (Math.round(progressPercent * 10) / 10).toFixed(1);
+              document.getElementById("pbar-fill").style.width = progressPercent + "%";
+              progressBar.setAttribute("aria-valuenow", progressCount);
+              progressBar.setAttribute(
+                "aria-valuetext",
+                formattedTotalRows + " of " + formattedUserGoal + " users"
+              );
             console.log('Fetched all accounts!');
         })
         .catch(function(err) {
