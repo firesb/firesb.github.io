@@ -1,5 +1,5 @@
 const emojiMap = {
-    '::bee': ['/fsb/EMOJIS/C_bee.png', 'The official FSB bee emoji!', '#f8a61c'],
+    '::bee': ['/EMOJIS/C_bee.png', 'The official FSB bee emoji!', '#f8a61c'],
 };
 
 // 2. The Regex (Handles optional \ and double-colon code)
@@ -18,7 +18,7 @@ function parseEmojis(text) {
         // If found in map, return the image tag
         if (emojiMap[shortcode]) {
             const [url, desc, color] = emojiMap[shortcode];
-            return `<img src="${url}" 
+            return `<img style="height: 1em;" src="${url}" 
                          class="custom-emoji" 
                          title='Emoji code: "${shortcode}", Description: "${desc}".' 
                          alt='Emoji code: "${shortcode}", Description: "${desc}".' 
@@ -56,5 +56,6 @@ function initEmojiScanner() {
     });
 }
 
-// 5. Run after EVERYTHING loads (to ensure tables are ready)
-window.addEventListener('load', initEmojiScanner);
+export function loadEmojis() {
+    window.addEventListener('load', initEmojiScanner);
+}

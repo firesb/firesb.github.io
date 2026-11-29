@@ -101,6 +101,7 @@
           font-size: 40px;
         }
     </style>
+    <script type="module" src="source/js/functions.js" defer></script>
   </head>
   <body>
     <div class="content">
@@ -111,6 +112,7 @@
         Sign Up for Fire Spelling Bee
       </h1>
       <main role="main">
+        <button onclick="switch_mode()" id="switch_mode">Dark Mode</button>
         <div class="loginbox">
           <form id="signup-form">
             <label for="username">Username:</label>
@@ -131,7 +133,6 @@
             <br><br><br><button type="submit" class="loginsignupbuttons">Sign Up </button>
           </form>
         </div>
-        <script src="/source/js/functions.js"></script>
         <script src="/source/js/accounts/signupformcomplete0.js"></script>
       </main>
       <footer style="text-align: center;" role="contentinfo">

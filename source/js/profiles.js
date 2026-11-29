@@ -54,7 +54,15 @@
 
   function formatAccountType(user) {
     if (String(user.accounttype).toLowerCase() !== 'teacher') {
-      return user.accounttype;
+      if (String(user.accounttype).toLowerCase() == 'admin') {
+        return "Fire Spelling Bee Admin"
+      }
+      if (String(user.accounttype).toLowerCase() == 'student') {
+        return "Student"
+      }
+      if (String(user.accounttype).toLowerCase() == 'parent') {
+        return "Parent"
+      }
     }
 
     if (user.grade === 'other') {
@@ -218,7 +226,7 @@
       setText('profile-points', formatPoints(user.spoints));
       setText('profile-level', user.ex_level);
       setText('profile-created', formatDate(user.created_at));
-      status.textContent = 'Profile loaded.';
+      status.textContent = '';
       details.hidden = false;
     } catch (error) {
       title.textContent = 'Profile unavailable';

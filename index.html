@@ -123,6 +123,8 @@
           transition: width 0.4s ease;
         }
     </style>
+    
+    <script type="module" src="source/js/functions.js" defer></script>
   </head>
   <body>
     <div class="content">
@@ -130,9 +132,11 @@
         <img src="/logo.png" width="20%" alt="Fire Spelling Bee Official Logo">
       </header>
       <h1 style="text-align: center;">
-        Fire Spelling Bee
+        ::bee Fire Spelling Bee
       </h1>
       <main role="main">
+        <button onclick="switch_mode()" id="switch_mode">Themes not availible</button>
+
         <div class="beehive-grid">
           <button id="sign-out-button" class="loginsignupbuttons" type="button" hidden>Sign Out</button>
           <div class="hive-row">
