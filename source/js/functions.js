@@ -21,9 +21,9 @@ const themes = {
   }
 };
 
-import { loadEmojis } from '../../EMOJIS/display.js';
+import { loadEmojis } from '/EMOJIS/display.js';
 
-loadEmojis();
+
 
 const themeOrder = Object.keys(themes);
 const savedTheme = localStorage.getItem("theme_preference");
@@ -47,11 +47,13 @@ function applyTheme(themeName) {
   }
 }
 
-function switch_mode() {
+export function switch_mode() {
   const currentIndex = themeOrder.indexOf(theme);
   const nextIndex = (currentIndex + 1) % themeOrder.length;
   applyTheme(themeOrder[nextIndex]);
 }
+
+window.switch_mode = switch_mode;
 
 applyTheme(theme);
 
@@ -70,3 +72,5 @@ async function hashSHA256(message) {
 
   return hashHex;
 }
+
+loadEmojis();
