@@ -18,6 +18,16 @@ const themes = {
     name: "Christmas",
     backgroundImage: "fsb_background_christmas",
     textColor: "black"
+  },
+  neon: {
+    name: "Neon",
+    backgroundImage: "fsb_background_neon",
+    textColor: "#89eff3"
+  },
+  grassy: {
+    name: "Grassy",
+    backgroundImage: "fsb_background_grassy",
+    textColor: "#163a21"
   }
 };
 
@@ -47,13 +57,11 @@ function applyTheme(themeName) {
   }
 }
 
-export function switch_mode() {
+function switch_mode() {
   const currentIndex = themeOrder.indexOf(theme);
   const nextIndex = (currentIndex + 1) % themeOrder.length;
   applyTheme(themeOrder[nextIndex]);
 }
-
-window.switch_mode = switch_mode;
 
 applyTheme(theme);
 
@@ -72,5 +80,10 @@ async function hashSHA256(message) {
 
   return hashHex;
 }
+
+
+window.switch_mode = switch_mode;
+window.hashSHA256 = hashSHA256;
+
 
 loadEmojis();

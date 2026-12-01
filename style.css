@@ -13,7 +13,10 @@ body {
 
     /* 6. Fallback color if the image fails to load */
     background-color: #eaff00;
-    font-family: "Josefin Sans", "Nunito", "Ranade" "Open Sans", "Rubik", "Poppins", "Ubuntu", "DM Sans", "Source Sans Pro", "Work Sans", "Comic Sans MS", sans-serif;
+}
+button {
+    background-color: #e34424;
+    border-radius: 50000px;
 }
 .practice-card { 
     border: 1px solid #ccc; 
@@ -31,8 +34,7 @@ body {
     color: white;
     cursor: pointer;
 }
-button {
-    background-color: #e34424;
-    border-radius: 50000px;
-    font-family: "Josefin Sans", "Nunito", "Ranade" "Open Sans", "Rubik", "Poppins", "Ubuntu", "DM Sans", "Source Sans Pro", "Work Sans", "Comic Sans MS", sans-serif;
+
+body, button {
+  font-family: "Josefin Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
