@@ -1,11 +1,109 @@
 (function () {
   const supabaseUrl = 'https://rrxxnrhjdfkkzkggyuby.supabase.co';
   const anonKey = 'sb_publishable_8otqa5vZveDxDRaVCV1wOg_i3A5sVPI';
-  const columns = 'username,accounttype,created_at,displayname,grade,spoints,ex_level,id';
+  const columns = 'username,accounttype,created_at,displayname,grade,spoints,ex_level,id,other_data';
+  const millinetBusinessId = 'a4fb514a-e25e-4cd8-a1c4-a1bf5db4cd94';
 
   const title = document.getElementById('profile-title');
   const status = document.getElementById('profile-status');
   const details = document.getElementById('profile-details');
+  const editButton = document.getElementById('profile-edit');
+  const millinetSignInButton = document.getElementById('millinet-sign-in');
+  const editStatus = document.getElementById('profile-edit-status');
+  let currentProfile = null;
+
+  editButton.addEventListener('click', () => {
+    millinetSignInButton.hidden = !millinetSignInButton.hidden;
+  });
+
+  millinetSignInButton.addEventListener('click', async () => {
+    if (!currentProfile || !isOwnProfile(currentProfile)) {
+      editStatus.textContent = 'Sign in to your Fire Spelling Bee account to link Millinet.';
+      return;
+    }
+
+    millinetSignInButton.disabled = true;
+    editStatus.textContent = 'Connecting to Millinet…';
+    try {
+      if (!window.Millinet || typeof window.Millinet.createAuthClient !== 'function') {
+        throw new Error('Millinet authentication is unavailable. Please reload and try again.');
+      }
+
+      const millinetAuth = window.Millinet.createAuthClient({
+        businessId: millinetBusinessId
+      });
+      const millinetUser = await millinetAuth.signIn();
+      if (!millinetUser || millinetUser.id === undefined || millinetUser.id === null || !millinetUser.username) {
+        throw new Error('Millinet returned incomplete account information.');
+      }
+
+      const existingOtherData = currentProfile.other_data;
+      if (existingOtherData !== null
+        && existingOtherData !== undefined
+        && (typeof existingOtherData !== 'object' || Array.isArray(existingOtherData))) {
+        throw new Error('The profile other_data value is not a JSON object.');
+      }
+
+      const millinetProfile = {
+        id: String(millinetUser.id),
+        username: millinetUser.username,
+        display_name: millinetUser.display_name || null
+      };
+      const updatedOtherData = {
+        ...(existingOtherData || {}),
+        'millinet-link': millinetProfile
+      };
+
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/firesb_accounts?id=eq.${encodeURIComponent(String(currentProfile.id))}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${anonKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation'
+          },
+          body: JSON.stringify({ other_data: updatedOtherData })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Saving the Millinet profile failed with status ${response.status}.`);
+      }
+
+      const updatedProfiles = await response.json();
+      if (!Array.isArray(updatedProfiles) || updatedProfiles.length === 0) {
+        throw new Error('The profile was not updated. Check the Supabase update permissions.');
+      }
+
+      currentProfile.other_data = updatedOtherData;
+      editStatus.textContent = `Linked Millinet account: ${millinetUser.username}`;
+    } catch (error) {
+      editStatus.textContent = 'Could not link the Millinet account. Please try again.';
+      console.error('Millinet account linking failed:', error);
+    } finally {
+      millinetSignInButton.disabled = false;
+    }
+  });
+
+  function isOwnProfile(profile) {
+    let loggedInAccount;
+    try {
+      loggedInAccount = JSON.parse(localStorage.getItem('loggedInAccount') || 'null');
+    } catch (error) {
+      console.error('Could not read the signed-in account:', error);
+      return false;
+    }
+
+    if (!loggedInAccount) return false;
+    if (loggedInAccount.id !== undefined && loggedInAccount.id !== null) {
+      return String(loggedInAccount.id) === String(profile.id);
+    }
+
+    return typeof loggedInAccount.username === 'string'
+      && loggedInAccount.username.toLocaleLowerCase() === profile.username.toLocaleLowerCase();
+  }
 
   function getProfileLookup() {
     const searchParams = new URLSearchParams(window.location.search);
@@ -219,6 +317,7 @@
       }
 
       const user = users[0];
+      currentProfile = user;
       const displayName = user.displayname || user.username;
       title.textContent = `${displayName}’s Profile`;
       setText('profile-username', user.username);
@@ -226,6 +325,7 @@
       setText('profile-points', formatPoints(user.spoints));
       setText('profile-level', user.ex_level);
       setText('profile-created', formatDate(user.created_at));
+      editButton.hidden = !isOwnProfile(user);
       status.textContent = '';
       details.hidden = false;
     } catch (error) {
