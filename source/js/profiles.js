@@ -10,7 +10,23 @@
   const editButton = document.getElementById('profile-edit');
   const millinetSignInButton = document.getElementById('millinet-sign-in');
   const editStatus = document.getElementById('profile-edit-status');
+  const millinetBadgeContainer = document.getElementById('millinet-badge-container');
   let currentProfile = null;
+
+  function renderMillinetBadge(profile) {
+    const linkedUsername = profile.other_data?.['millinet-link']?.username;
+    millinetBadgeContainer.replaceChildren();
+
+    if (typeof linkedUsername !== 'string' || !linkedUsername.trim()) {
+      millinetBadgeContainer.hidden = true;
+      return;
+    }
+
+    const badge = document.createElement('millinet-badge');
+    badge.textContent = linkedUsername;
+    millinetBadgeContainer.appendChild(badge);
+    millinetBadgeContainer.hidden = false;
+  }
 
   editButton.addEventListener('click', () => {
     millinetSignInButton.hidden = !millinetSignInButton.hidden;
@@ -78,6 +94,7 @@
       }
 
       currentProfile.other_data = updatedOtherData;
+      renderMillinetBadge(currentProfile);
       editStatus.textContent = `Linked Millinet account: ${millinetUser.username}`;
     } catch (error) {
       editStatus.textContent = 'Could not link the Millinet account. Please try again.';
@@ -318,6 +335,7 @@
 
       const user = users[0];
       currentProfile = user;
+      renderMillinetBadge(user);
       const displayName = user.displayname || user.username;
       title.textContent = `${displayName}’s Profile`;
       setText('profile-username', user.username);

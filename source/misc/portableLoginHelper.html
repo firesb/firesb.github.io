@@ -1,0 +1,59 @@
+<input id="username" placeholder="Username" type="text">
+<link rel="stylesheet" href="https://firesb.github.io/style.css">
+<br><br>
+<input id="password" placeholder="Password" type="password">
+<br><br>
+<script src="https://firesb.github.io/source/js/functions.js" type="module"></script>
+<script>
+async function login() {
+  const supabase_url = "https://rrxxnrhjdfkkzkggyuby.supabase.co";
+  const supabase_key = "sb_publishable_8otqa5vZveDxDRaVCV1wOg_i3A5sVPI";
+  const supabase_table = "firesb_accounts";
+
+  const input_username = document.getElementById("username").value;
+  const raw_password = document.getElementById("password").value;
+
+  if (!input_username || !raw_password) {
+    alert("Please enter both a username and password.");
+    return;
+  }
+
+  // Wait for the password to be hashed
+  const input_password = await hashSHA256(raw_password);
+
+  // Build the Supabase REST API query URL
+  // Note: Adjust 'username' and 'password' below if your column names differ
+  const endpoint = `${supabase_url}/rest/v1/${supabase_table}?username=eq.${encodeURIComponent(input_username)}&password=eq.${encodeURIComponent(input_password)}&select=*`;
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "apikey": supabase_key,
+        "Authorization": `Bearer ${supabase_key}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const users = await response.json();
+
+    // If a matching record is found, login succeeds
+    if (users.length > 0) {
+      console.log("Login successful!", users[0]);
+      // Save user session and redirect
+      localStorage.setItem("fireSpellingBeeAccount", JSON.stringify(users[0]));
+      // The app will automatically handle redirecting
+    } else {
+      alert("Invalid username or password.");
+    }
+  } catch (error) {
+    console.error("Login failed:", error);
+    alert("An error occurred while trying to log in.");
+  }
+}
+</script>
+<button onclick="login()">Login</button>
