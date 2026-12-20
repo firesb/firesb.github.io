@@ -45,7 +45,10 @@ async function login() {
     if (users.length > 0) {
       console.log("Login successful!", users[0]);
       // Save user session and redirect
-      localStorage.setItem("fireSpellingBeeAccount", JSON.stringify(users[0]));
+      window.top.postMessage({
+        type: "FIRESB_LOGIN",
+        account: users[0]
+      }, "*");
       // The app will automatically handle redirecting
     } else {
       alert("Invalid username or password.");
